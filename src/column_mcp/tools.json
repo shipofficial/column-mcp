@@ -1,0 +1,2030 @@
+{
+ "server": {
+  "name": "column-mcp",
+  "display_name": "Column",
+  "version": "0.1.0",
+  "vendor": "Column",
+  "env_prefix": "COLUMN",
+  "base_url": "https://api.column.com/",
+  "instructions": "Column is a nationally chartered bank with a developer API (bank accounts, account numbers, counterparties, ACH, wire and book transfers). Amounts are integers in the smallest currency unit (cents for USD). Ids are opaque prefixed strings. List tools are cursor-paginated: pass the last id of a page as starting_after (or the first as ending_before) and set limit. Auth is HTTP Basic with an empty username and your API key as the password (set COLUMN_API_KEY). Transfer-creating tools need COLUMN_ENABLE_WRITES=1 and move real money in production: confirm amount, direction and counterparty with the user first.",
+  "rate_limit_rps": null,
+  "timeout_s": 30
+ },
+ "auth": [
+  {
+   "type": "basic",
+   "username_const": "",
+   "password_env": "COLUMN_API_KEY"
+  }
+ ],
+ "tools": [
+  {
+   "name": "column_list_bank_accounts",
+   "title": "List bank accounts",
+   "description": "List bank accounts with balances, filtered by entity, status, type, currency or balance range. Use when: finding an account id or summing balances; use column_list_bank_account_activities for one account's ledger.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "balance_gte": {
+      "type": "integer",
+      "description": "Return results where the balance is greater than or equal to this value, in the smallest unit of `currency_co…"
+     },
+     "balance_lte": {
+      "type": "integer",
+      "description": "Return results where the balance is less than or equal to this value, in the smallest unit of `currency_code`…"
+     },
+     "created_gte": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Return results where the `created_at` field is greater than or equal to this value."
+     },
+     "created_lte": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Return results where the `created_at` field is less than or equal to this value."
+     },
+     "currency_code": {
+      "type": "string",
+      "description": "Filter bank accounts by their three-letter ISO 4217 currency code. When omitted, accounts in all currencies a…"
+     },
+     "description": {
+      "type": "string",
+      "description": "Filter bank accounts by description."
+     },
+     "ending_before": {
+      "type": "string",
+      "description": "A cursor for use in pagination. `ending_before` is an ID that defines your place in the list. For instance, i…"
+     },
+     "entity_id": {
+      "type": "string",
+      "description": "List all accounts that belong to the entity with the given `entity_id`."
+     },
+     "is_overdraftable": {
+      "type": "boolean",
+      "description": "List all accounts that are overdraftable."
+     },
+     "limit": {
+      "type": "integer",
+      "description": "A limit on the number of objects to be returned, between `1` and `100`. The default is `10`."
+     },
+     "overdraft_reserve_account_id": {
+      "type": "string",
+      "description": "List all bank accounts with the given `overdraft_reserve_account_id`."
+     },
+     "query": {
+      "type": "string",
+      "description": "Search query to match against bank accounts."
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/bank-accounts",
+    "params": [
+     {
+      "arg": "balance_gte",
+      "in": "query",
+      "name": "balance.gte",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "balance_lte",
+      "in": "query",
+      "name": "balance.lte",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "created_gte",
+      "in": "query",
+      "name": "created.gte",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "created_lte",
+      "in": "query",
+      "name": "created.lte",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "currency_code",
+      "in": "query",
+      "name": "currency_code",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "description",
+      "in": "query",
+      "name": "description",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "ending_before",
+      "in": "query",
+      "name": "ending_before",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "entity_id",
+      "in": "query",
+      "name": "entity_id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "is_overdraftable",
+      "in": "query",
+      "name": "is_overdraftable",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "limit",
+      "in": "query",
+      "name": "limit",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "overdraft_reserve_account_id",
+      "in": "query",
+      "name": "overdraft_reserve_account_id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "query",
+      "in": "query",
+      "name": "query",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "BankAccount_ListBankAccounts"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_get_bank_account",
+   "title": "Get bank account",
+   "description": "Get one bank account by id, including available, pending and locked balances and its default account number.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "bank_account_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "bank_account_id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/bank-accounts/{bank_account_id}",
+    "params": [
+     {
+      "arg": "bank_account_id",
+      "in": "path",
+      "name": "bank_account_id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "BankAccount_GetBankAccount"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_list_bank_account_activities",
+   "title": "List bank account activities",
+   "description": "List ledger activity (credits, debits, holds) on one bank account within an effective-date window. Use when: reconciling an account or explaining how a balance changed.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "bank_account_id": {
+      "type": "string"
+     },
+     "effective_at_gte": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Return activities where the `settlement_date` field is greater than or equal to this value. Cannot be combine…"
+     },
+     "effective_at_lte": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Return activities where the `settlement_date` field is less than or equal to this value. Cannot be combined w…"
+     },
+     "ending_before": {
+      "type": "string",
+      "description": "A cursor for use in pagination. `ending_before` is an `activity_line_item_id` that defines your place in the…"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "A limit on the number of objects to be returned, between `1` and `100`. The default is `10`."
+     },
+     "starting_after": {
+      "type": "string",
+      "description": "A cursor for use in pagination. `starting_after` is an `activity_line_item_id` that defines your place in the…"
+     }
+    },
+    "required": [
+     "bank_account_id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/bank-accounts/{bank_account_id}/activities",
+    "params": [
+     {
+      "arg": "bank_account_id",
+      "in": "path",
+      "name": "bank_account_id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "effective_at_gte",
+      "in": "query",
+      "name": "effective_at_gte",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "effective_at_lte",
+      "in": "query",
+      "name": "effective_at_lte",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "ending_before",
+      "in": "query",
+      "name": "ending_before",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "limit",
+      "in": "query",
+      "name": "limit",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "starting_after",
+      "in": "query",
+      "name": "starting_after",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "BankAccount_ListBankAccountActivities"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_list_account_numbers",
+   "title": "List account numbers",
+   "description": "List the account numbers (routing and account number pairs) attached to one bank account.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "bank_account_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "bank_account_id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/bank-accounts/{bank_account_id}/account-numbers",
+    "params": [
+     {
+      "arg": "bank_account_id",
+      "in": "path",
+      "name": "bank_account_id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "AccountNumber_ListAccountNumbers"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_list_counterparties",
+   "title": "List counterparties",
+   "description": "List counterparties (external accounts you send money to or receive from), searchable by name, routing or account number.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "account_number": {
+      "type": "string",
+      "description": "Filter counterparties by account number."
+     },
+     "created_gte": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Return results where the `created_at` field is greater than or equal to this value."
+     },
+     "created_lte": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Return results where the `created_at` field is less than or equal to this value."
+     },
+     "description": {
+      "type": "string",
+      "description": "Filter counterparties by description (substring match)."
+     },
+     "ending_before": {
+      "type": "string",
+      "description": "A cursor for use in pagination. `ending_before` is an ID that defines your place in the list. For instance, i…"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "A limit on the number of objects to be returned, between `1` and `100`. The default is `10`."
+     },
+     "query": {
+      "type": "string",
+      "description": "Free-form search query that matches against counterparty fields."
+     },
+     "routing_number": {
+      "type": "string",
+      "description": "Filter counterparties by routing number."
+     },
+     "starting_after": {
+      "type": "string",
+      "description": "A cursor for use in pagination. `starting_after` is an ID that defines your place in the list. For instance,…"
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/counterparties",
+    "params": [
+     {
+      "arg": "account_number",
+      "in": "query",
+      "name": "account_number",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "created_gte",
+      "in": "query",
+      "name": "created.gte",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "created_lte",
+      "in": "query",
+      "name": "created.lte",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "description",
+      "in": "query",
+      "name": "description",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "ending_before",
+      "in": "query",
+      "name": "ending_before",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "limit",
+      "in": "query",
+      "name": "limit",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "query",
+      "in": "query",
+      "name": "query",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "routing_number",
+      "in": "query",
+      "name": "routing_number",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "starting_after",
+      "in": "query",
+      "name": "starting_after",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "Counterparty_ListCounterparties"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_get_counterparty",
+   "title": "Get counterparty",
+   "description": "Get one counterparty by id, including routing number, masked account number and wire details.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "counterparty_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "counterparty_id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/counterparties/{counterparty_id}",
+    "params": [
+     {
+      "arg": "counterparty_id",
+      "in": "path",
+      "name": "counterparty_id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "Counterparty_GetCounterparty"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_get_institution",
+   "title": "Get institution",
+   "description": "Look up a US bank by ABA routing number (name, address, supported payment rails).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "routing_number": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "routing_number"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/institutions/{routing_number}",
+    "params": [
+     {
+      "arg": "routing_number",
+      "in": "path",
+      "name": "routing_number",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "FinancialInstitution_GetFinancialInstitution"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_search_transfers",
+   "title": "Search transfers",
+   "description": "Search transfers across every rail (ACH, wire, book, check, realtime) by account, counterparty, status, amount or date. Use when: the user asks about a payment but not which rail it used.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "account_number_id": {
+      "type": "string",
+      "description": "Filter by account number ID (matches either sender or receiver)"
+     },
+     "ach_type": {
+      "type": "string",
+      "description": "Return only ACH transfers of this type. Can be `credit` or `debit`. Cannot be combined with `type`."
+     },
+     "amount": {
+      "type": "integer",
+      "description": "Filter by exact amount in centi units (hundredths of a major currency unit), regardless of currency"
+     },
+     "amount_gte": {
+      "type": "integer",
+      "description": "Filter by amount greater than or equal to this centi-unit value, regardless of currency"
+     },
+     "amount_lte": {
+      "type": "integer",
+      "description": "Filter by amount less than or equal to this centi-unit value, regardless of currency"
+     },
+     "bank_account_id": {
+      "type": "string",
+      "description": "Filter by bank account ID (matches either sender or receiver)"
+     },
+     "counterparty_id": {
+      "type": "string",
+      "description": "Filter by counterparty ID"
+     },
+     "created_at_gte": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Filter by created_at at or after this timestamp"
+     },
+     "created_at_lte": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Filter by created_at at or before this timestamp"
+     },
+     "description": {
+      "type": "string",
+      "description": "Filter by transfer description"
+     },
+     "ending_before": {
+      "type": "string",
+      "description": "Cursor for backward pagination. Provide the ID of the first item in the previous page."
+     },
+     "is_incoming": {
+      "type": "boolean",
+      "description": "Filter by whether the transfer is incoming"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Maximum number of results to return (1-100)"
+     },
+     "receiver_account_number_id": {
+      "type": "string",
+      "description": "Filter by the receiver account number ID"
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/transfers",
+    "params": [
+     {
+      "arg": "account_number_id",
+      "in": "query",
+      "name": "account_number_id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "ach_type",
+      "in": "query",
+      "name": "ach_type",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "amount",
+      "in": "query",
+      "name": "amount",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "amount_gte",
+      "in": "query",
+      "name": "amount_gte",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "amount_lte",
+      "in": "query",
+      "name": "amount_lte",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "bank_account_id",
+      "in": "query",
+      "name": "bank_account_id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "counterparty_id",
+      "in": "query",
+      "name": "counterparty_id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "created_at_gte",
+      "in": "query",
+      "name": "created_at_gte",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "created_at_lte",
+      "in": "query",
+      "name": "created_at_lte",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "description",
+      "in": "query",
+      "name": "description",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "ending_before",
+      "in": "query",
+      "name": "ending_before",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "is_incoming",
+      "in": "query",
+      "name": "is_incoming",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "limit",
+      "in": "query",
+      "name": "limit",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "receiver_account_number_id",
+      "in": "query",
+      "name": "receiver_account_number_id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "Transfer_SearchTransfers"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_list_ach_transfers",
+   "title": "List ach transfers",
+   "description": "List ACH transfers, filtered by bank account, counterparty, status, direction (is_incoming) or type (CREDIT or DEBIT).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "bank_account_id": {
+      "type": "string",
+      "description": "Filter ACH transfers by bank account ID."
+     },
+     "counterparty_id": {
+      "type": "string",
+      "description": "Filter ACH transfers by counterparty ID."
+     },
+     "created_gte": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Return results where the `created_at` field is greater than or equal to this value."
+     },
+     "created_lte": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Return results where the `created_at` field is less than or equal to this value."
+     },
+     "ending_before": {
+      "type": "string",
+      "description": "A cursor for use in pagination. `ending_before` is an ID that defines your place in the list. For instance, i…"
+     },
+     "is_incoming": {
+      "type": "boolean",
+      "description": "Filter for incoming ACH transfers only."
+     },
+     "limit": {
+      "type": "integer",
+      "description": "A limit on the number of objects to be returned, between `1` and `100`. The default is `10`."
+     },
+     "starting_after": {
+      "type": "string",
+      "description": "A cursor for use in pagination. `starting_after` is an ID that defines your place in the list. For instance,…"
+     },
+     "status": {
+      "type": "string",
+      "description": "Filter ACH transfers by status."
+     },
+     "type": {
+      "type": "string",
+      "description": "Filter by ACH transfer type. Can be `debit` or `credit`."
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/transfers/ach",
+    "params": [
+     {
+      "arg": "bank_account_id",
+      "in": "query",
+      "name": "bank_account_id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "counterparty_id",
+      "in": "query",
+      "name": "counterparty_id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "created_gte",
+      "in": "query",
+      "name": "created.gte",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "created_lte",
+      "in": "query",
+      "name": "created.lte",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "ending_before",
+      "in": "query",
+      "name": "ending_before",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "is_incoming",
+      "in": "query",
+      "name": "is_incoming",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "limit",
+      "in": "query",
+      "name": "limit",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "starting_after",
+      "in": "query",
+      "name": "starting_after",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "status",
+      "in": "query",
+      "name": "status",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "type",
+      "in": "query",
+      "name": "type",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "TransferACH_ListTransfers"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_get_ach_transfer",
+   "title": "Get ach transfer",
+   "description": "Get one ACH transfer by id with its status, amounts, return info and effective date.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "ach_transfer_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "ach_transfer_id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/transfers/ach/{ach_transfer_id}",
+    "params": [
+     {
+      "arg": "ach_transfer_id",
+      "in": "path",
+      "name": "ach_transfer_id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "TransferACH_GetTransfer"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_list_wire_transfers",
+   "title": "List wire transfers",
+   "description": "List wire transfers filtered by bank account, counterparty, status or direction.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "bank_account_id": {
+      "type": "string",
+      "description": "Filter wire transfers by bank account ID."
+     },
+     "counterparty_id": {
+      "type": "string",
+      "description": "Filter wire transfers by counterparty ID."
+     },
+     "created_gte": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Return results where the `created_at` field is greater than or equal to this value."
+     },
+     "created_lte": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Return results where the `created_at` field is less than or equal to this value."
+     },
+     "ending_before": {
+      "type": "string",
+      "description": "A cursor for use in pagination. `ending_before` is an ID that defines your place in the list. For instance, i…"
+     },
+     "is_incoming": {
+      "type": "boolean",
+      "description": "Filter for incoming wire transfers only."
+     },
+     "limit": {
+      "type": "integer",
+      "description": "A limit on the number of objects to be returned, between `1` and `100`. The default is `10`."
+     },
+     "starting_after": {
+      "type": "string",
+      "description": "A cursor for use in pagination. `starting_after` is an ID that defines your place in the list. For instance,…"
+     },
+     "status": {
+      "type": "string",
+      "description": "Filter wire transfers by status."
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/transfers/wire",
+    "params": [
+     {
+      "arg": "bank_account_id",
+      "in": "query",
+      "name": "bank_account_id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "counterparty_id",
+      "in": "query",
+      "name": "counterparty_id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "created_gte",
+      "in": "query",
+      "name": "created.gte",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "created_lte",
+      "in": "query",
+      "name": "created.lte",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "ending_before",
+      "in": "query",
+      "name": "ending_before",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "is_incoming",
+      "in": "query",
+      "name": "is_incoming",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "limit",
+      "in": "query",
+      "name": "limit",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "starting_after",
+      "in": "query",
+      "name": "starting_after",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "status",
+      "in": "query",
+      "name": "status",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "TransferWire_ListWireTransfers"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_get_wire_transfer",
+   "title": "Get wire transfer",
+   "description": "Get one wire transfer by id with status, amount, reference numbers and counterparty.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "wire_transfer_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "wire_transfer_id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/transfers/wire/{wire_transfer_id}",
+    "params": [
+     {
+      "arg": "wire_transfer_id",
+      "in": "path",
+      "name": "wire_transfer_id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "TransferWire_GetWireTransfer"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_list_entities",
+   "title": "List entities",
+   "description": "List legal entities (persons and businesses) with their verification status; search by name.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "created_gte": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Return results where the created time is greater than or equal to this value."
+     },
+     "created_lte": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Return results where the created time is less than or equal to this value."
+     },
+     "ending_before": {
+      "type": "string",
+      "description": "A cursor for use in pagination. `ending_before` is an ID that defines your place in the list. For instance, i…"
+     },
+     "is_root": {
+      "type": "boolean",
+      "description": "Return results matching the specified root status."
+     },
+     "limit": {
+      "type": "integer",
+      "description": "A limit on the number of objects to be returned, between `1` and `100`. The default is `10`."
+     },
+     "name": {
+      "type": "string",
+      "description": "Return entities with this name."
+     },
+     "query": {
+      "type": "string",
+      "description": "Free-text search query to match against entity fields."
+     },
+     "starting_after": {
+      "type": "string",
+      "description": "A cursor for use in pagination. `starting_after` is an ID that defines your place in the list. For instance,…"
+     },
+     "type": {
+      "type": "string",
+      "description": "Return results with this entity type, either `PERSON` or `BUSINESS`."
+     },
+     "verification_status": {
+      "type": "string",
+      "description": "Return results with this verification status."
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/entities",
+    "params": [
+     {
+      "arg": "created_gte",
+      "in": "query",
+      "name": "created.gte",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "created_lte",
+      "in": "query",
+      "name": "created.lte",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "ending_before",
+      "in": "query",
+      "name": "ending_before",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "is_root",
+      "in": "query",
+      "name": "is_root",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "limit",
+      "in": "query",
+      "name": "limit",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "name",
+      "in": "query",
+      "name": "name",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "query",
+      "in": "query",
+      "name": "query",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "starting_after",
+      "in": "query",
+      "name": "starting_after",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "type",
+      "in": "query",
+      "name": "type",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "verification_status",
+      "in": "query",
+      "name": "verification_status",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "IdentityEntity_GetEntities"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_get_entity",
+   "title": "Get entity",
+   "description": "Get one entity by id including verification status and associated details.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "entity_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "entity_id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/entities/{entity_id}",
+    "params": [
+     {
+      "arg": "entity_id",
+      "in": "path",
+      "name": "entity_id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "IdentityEntity_GetEntity"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_list_events",
+   "title": "List events",
+   "description": "List API events (transfer created, settled, returned and so on), filterable by type or related object ids.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "created_gte": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Return results where the `created_at` field is greater than or equal to this value."
+     },
+     "created_lte": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Return results where the `created_at` field is less than or equal to this value."
+     },
+     "ending_before": {
+      "type": "string",
+      "description": "A cursor for use in pagination. `ending_before` is an ID that defines your place in the list. For instance, i…"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "A limit on the number of objects to be returned, between `1` and `100`. The default is `10`."
+     },
+     "object_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Filter events by related object IDs."
+     },
+     "starting_after": {
+      "type": "string",
+      "description": "A cursor for use in pagination. `starting_after` is an ID that defines your place in the list. For instance,…"
+     },
+     "types": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Filter events by type."
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/events",
+    "params": [
+     {
+      "arg": "created_gte",
+      "in": "query",
+      "name": "created.gte",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "created_lte",
+      "in": "query",
+      "name": "created.lte",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "ending_before",
+      "in": "query",
+      "name": "ending_before",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "limit",
+      "in": "query",
+      "name": "limit",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "object_ids",
+      "in": "query",
+      "name": "object_ids",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "starting_after",
+      "in": "query",
+      "name": "starting_after",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "types",
+      "in": "query",
+      "name": "types",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "Event_ListEvents"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_create_counterparty",
+   "title": "Create counterparty",
+   "description": "Save an external bank account (routing and account number) as a counterparty for later transfers. Writes data; confirm intent with the user first. Use when: before a first ACH or wire to a new payee; search counterparties first to avoid duplicates.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "account_number": {
+      "type": "string",
+      "description": "The account number for the bank account."
+     },
+     "account_type": {
+      "type": "string",
+      "description": "The type of the account number. Can be `checking`, `savings`, `general_ledger`, or `loan`."
+     },
+     "description": {
+      "type": "string",
+      "description": "Description of the counterparty visible only in your platform. Maximum length: `127` characters."
+     },
+     "email": {
+      "type": "string",
+      "description": "The email address of the beneficiary."
+     },
+     "legal_type": {
+      "type": "string",
+      "description": "The legal entity type of the beneficiary. Can be `business`, `non_profit`, `individual`, or `sole_proprietor`…"
+     },
+     "name": {
+      "type": "string",
+      "description": "The counterparty name who owns the bank account. There is a `127` character limit for this field. For domesti…"
+     },
+     "routing_number": {
+      "type": "string",
+      "description": "The routing number of the bank."
+     }
+    },
+    "required": [
+     "account_number",
+     "routing_number"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "tier": "write",
+   "http": {
+    "method": "POST",
+    "path": "/counterparties",
+    "params": [],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "account_number",
+       "name": "account_number"
+      },
+      {
+       "arg": "account_type",
+       "name": "account_type"
+      },
+      {
+       "arg": "description",
+       "name": "description"
+      },
+      {
+       "arg": "email",
+       "name": "email"
+      },
+      {
+       "arg": "legal_type",
+       "name": "legal_type"
+      },
+      {
+       "arg": "name",
+       "name": "name"
+      },
+      {
+       "arg": "routing_number",
+       "name": "routing_number"
+      }
+     ]
+    },
+    "operationId": "Counterparty_CreateCounterparty"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_create_bank_account",
+   "title": "Create bank account",
+   "description": "Open a new bank account for an entity (checking-style account with its own balance). Writes data; confirm intent with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "idempotency_key": {
+      "type": "string",
+      "maxLength": 255,
+      "description": "Idempotency keys can be up to 255 characters long and are case sensitive. Column reserves the right to expire…"
+     },
+     "description": {
+      "type": "string",
+      "description": "A name for the bank account (minimum: 3 characters)"
+     },
+     "entity_id": {
+      "type": "string",
+      "description": "The entity ID of the owner"
+     },
+     "is_overdraftable": {
+      "type": "boolean",
+      "description": "Whether the account can be overdrafted, must include an `overdraft_reserve_account_id`"
+     }
+    },
+    "required": [
+     "entity_id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "tier": "write",
+   "http": {
+    "method": "POST",
+    "path": "/bank-accounts",
+    "params": [
+     {
+      "arg": "idempotency_key",
+      "in": "header",
+      "name": "Idempotency-Key",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "description",
+       "name": "description"
+      },
+      {
+       "arg": "entity_id",
+       "name": "entity_id"
+      },
+      {
+       "arg": "is_overdraftable",
+       "name": "is_overdraftable"
+      }
+     ]
+    },
+    "operationId": "BankAccount_CreateBankAccount"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_create_account_number",
+   "title": "Create account number",
+   "description": "Create an additional account number on a bank account, for example to give one customer a dedicated number. Writes data; confirm intent with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "bank_account_id": {
+      "type": "string"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "maxLength": 255,
+      "description": "Idempotency keys can be up to 255 characters long and are case sensitive. Column reserves the right to expire…"
+     },
+     "description": {
+      "type": "string",
+      "description": "A description for this account number"
+     }
+    },
+    "required": [
+     "bank_account_id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "tier": "write",
+   "http": {
+    "method": "POST",
+    "path": "/bank-accounts/{bank_account_id}/account-numbers",
+    "params": [
+     {
+      "arg": "bank_account_id",
+      "in": "path",
+      "name": "bank_account_id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "idempotency_key",
+      "in": "header",
+      "name": "Idempotency-Key",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "description",
+       "name": "description"
+      }
+     ]
+    },
+    "operationId": "AccountNumber_CreateAccountNumber"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_create_book_transfer",
+   "title": "Create book transfer",
+   "description": "Move money instantly between two Column bank accounts (sender and receiver). Amount in cents. Writes data; confirm intent with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "idempotency_key": {
+      "type": "string",
+      "maxLength": 255,
+      "description": "Idempotency keys can be up to 255 characters long and are case sensitive. Column reserves the right to expire…"
+     },
+     "amount": {
+      "type": "integer",
+      "description": "Amount (in cents) of the funds that will be transferred between sender and receiver accounts. e.g. $1.75 woul…"
+     },
+     "currency_code": {
+      "type": "string",
+      "description": "The three-letter currency code defined in ISO 4217. e.g. `USD`."
+     },
+     "description": {
+      "type": "string",
+      "description": "A description of the transfer visible in account statements."
+     },
+     "hold": {
+      "type": "boolean",
+      "description": "If set to `true`, the transfer will be created in a `HOLD` status instead of completing immediately."
+     },
+     "receiver_bank_account_id": {
+      "type": "string",
+      "description": "ID of the bank account that will receive the transfer."
+     },
+     "sender_bank_account_id": {
+      "type": "string",
+      "description": "ID of the bank account that is sending the transfer."
+     }
+    },
+    "required": [
+     "amount",
+     "currency_code",
+     "receiver_bank_account_id",
+     "sender_bank_account_id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "tier": "write",
+   "http": {
+    "method": "POST",
+    "path": "/transfers/book",
+    "params": [
+     {
+      "arg": "idempotency_key",
+      "in": "header",
+      "name": "Idempotency-Key",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "amount",
+       "name": "amount"
+      },
+      {
+       "arg": "currency_code",
+       "name": "currency_code"
+      },
+      {
+       "arg": "description",
+       "name": "description"
+      },
+      {
+       "arg": "hold",
+       "name": "hold"
+      },
+      {
+       "arg": "receiver_bank_account_id",
+       "name": "receiver_bank_account_id"
+      },
+      {
+       "arg": "sender_bank_account_id",
+       "name": "sender_bank_account_id"
+      }
+     ]
+    },
+    "operationId": "TransferBook_CreateBookTransfer"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_create_ach_transfer",
+   "title": "Create ach transfer",
+   "description": "Originate an ACH credit (push) or debit (pull) between a bank account and a counterparty. Moves real money. Writes data; confirm intent with the user first. Use when: the user explicitly asks to send or pull an ACH payment; confirm amount, type and counterparty first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "idempotency_key": {
+      "type": "string",
+      "maxLength": 255,
+      "description": "Idempotency keys can be up to 255 characters long and are case sensitive. Column reserves the right to expire…"
+     },
+     "amount": {
+      "type": "integer",
+      "description": "Amount (in cents) of the funds that will be transferred between originator and counterparty accounts. e.g. $1…"
+     },
+     "bank_account_id": {
+      "type": "string",
+      "description": "ID of the bank account from which the transfer is sent. If no `account_number_id` is specified, the default a…"
+     },
+     "company_name": {
+      "type": "string",
+      "description": "This optional field identifies the source of the transfer and is used for descriptive purposes for the Receiv…"
+     },
+     "counterparty_id": {
+      "type": "string",
+      "description": "ID of the counterparty that will receive the transfer. Either counterparty or `counterparty_id` is required."
+     },
+     "currency_code": {
+      "type": "string",
+      "description": "The three-letter currency code defined in ISO 4217. e.g. `USD`"
+     },
+     "description": {
+      "type": "string",
+      "description": "Description of the transfer visible only in your platform. Maximum length: `255` characters."
+     },
+     "effective_date": {
+      "type": "string",
+      "description": "Date (format: `YYYY-MM-DD` ) on which the transfer will be effective"
+     },
+     "entry_class_code": {
+      "type": "string",
+      "description": "Standard Entry Class code of the transfer. Valid values: `CCD`, `CTX`, `CIE`, `PPD`, `TEL`, `WEB`."
+     },
+     "hold": {
+      "type": "boolean",
+      "description": "Create the transfer held instead of submitting it. Nothing is batched or sent until it is cleared; the effect…"
+     },
+     "same_day": {
+      "type": "boolean",
+      "description": "Specify if the transfer is a same-day ACH transfer. If it is set as `true`, it takes precedence over `effecti…"
+     },
+     "type": {
+      "type": "string",
+      "description": "ACH transfer type: `CREDIT` or `DEBIT`. [Learn more]({{ach}})."
+     }
+    },
+    "required": [
+     "amount",
+     "bank_account_id",
+     "counterparty_id",
+     "currency_code",
+     "entry_class_code",
+     "type"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "tier": "write",
+   "http": {
+    "method": "POST",
+    "path": "/transfers/ach",
+    "params": [
+     {
+      "arg": "idempotency_key",
+      "in": "header",
+      "name": "Idempotency-Key",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "amount",
+       "name": "amount"
+      },
+      {
+       "arg": "bank_account_id",
+       "name": "bank_account_id"
+      },
+      {
+       "arg": "company_name",
+       "name": "company_name"
+      },
+      {
+       "arg": "counterparty_id",
+       "name": "counterparty_id"
+      },
+      {
+       "arg": "currency_code",
+       "name": "currency_code"
+      },
+      {
+       "arg": "description",
+       "name": "description"
+      },
+      {
+       "arg": "effective_date",
+       "name": "effective_date"
+      },
+      {
+       "arg": "entry_class_code",
+       "name": "entry_class_code"
+      },
+      {
+       "arg": "hold",
+       "name": "hold"
+      },
+      {
+       "arg": "same_day",
+       "name": "same_day"
+      },
+      {
+       "arg": "type",
+       "name": "type"
+      }
+     ]
+    },
+    "operationId": "TransferACH_CreateTransfer"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_cancel_ach_transfer",
+   "title": "Cancel ach transfer",
+   "description": "Cancel an ACH transfer that has not yet been sent to the network. Fails once submitted. DESTRUCTIVE: changes or deletes existing data; confirm with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "ach_transfer_id": {
+      "type": "string"
+     },
+     "comment": {
+      "type": "string",
+      "description": "An optional reviewer comment recorded with the approval or rejection when the held transfer requires approval…"
+     }
+    },
+    "required": [
+     "ach_transfer_id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "destructive",
+   "http": {
+    "method": "POST",
+    "path": "/transfers/ach/{ach_transfer_id}/cancel",
+    "params": [
+     {
+      "arg": "ach_transfer_id",
+      "in": "path",
+      "name": "ach_transfer_id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "comment",
+       "name": "comment"
+      }
+     ]
+    },
+    "operationId": "TransferACH_CancelTransfer"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "column_delete_counterparty",
+   "title": "Delete counterparty",
+   "description": "Permanently delete a counterparty. Existing transfers stay in history but new transfers to it are impossible. DESTRUCTIVE: changes or deletes existing data; confirm with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "counterparty_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "counterparty_id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "destructive",
+   "http": {
+    "method": "DELETE",
+    "path": "/counterparties/{counterparty_id}",
+    "params": [
+     {
+      "arg": "counterparty_id",
+      "in": "path",
+      "name": "counterparty_id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "Counterparty_DeleteCounterparty"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  }
+ ],
+ "source": {
+  "source": "https://docs.column.com/openapi.yaml",
+  "raw_sha256": "ba3d39142812304bf7c5d3b07f8d786b8be54a79e147dc2064543115e710e349",
+  "canonical_sha256": "247d269bdb6bec113fc77b9eca950905725977bebb1752591d6cb456eee1c2ad",
+  "bytes": 1237538,
+  "original_format": "openapi-3.0.3",
+  "operation_count": 270,
+  "spec_title": "Column API",
+  "spec_version": "1.4",
+  "total_operations": 270,
+  "selected_operations": 22,
+  "compaction": {
+   "collapsed_objects": 2,
+   "dropped_props": 24,
+   "capped_enums": 0
+  }
+ }
+}
