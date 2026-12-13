@@ -2011,7 +2011,7 @@
   }
  ],
  "source": {
-  "source": "https://docs.column.com/openapi.yaml",
+  "source": "demos/column/spec/openapi.yaml",
   "raw_sha256": "ba3d39142812304bf7c5d3b07f8d786b8be54a79e147dc2064543115e710e349",
   "canonical_sha256": "247d269bdb6bec113fc77b9eca950905725977bebb1752591d6cb456eee1c2ad",
   "bytes": 1237538,

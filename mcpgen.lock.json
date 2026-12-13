@@ -1,7 +1,7 @@
 {
  "generator": "mcpgen 0.1.0",
  "spec": {
-  "source": "https://docs.column.com/openapi.yaml",
+  "source": "demos/column/spec/openapi.yaml",
   "raw_sha256": "ba3d39142812304bf7c5d3b07f8d786b8be54a79e147dc2064543115e710e349",
   "canonical_sha256": "247d269bdb6bec113fc77b9eca950905725977bebb1752591d6cb456eee1c2ad",
   "bytes": 1237538,
@@ -17,6 +17,6 @@
    "capped_enums": 0
   }
  },
- "curation_sha256": "4d88c1a326204c82da61261f5040d1f83770eb9a244d34baa9a62ee5a9faed98",
+ "curation_sha256": "2d4d42ab85af1c872eea255ca14efe3518d6417372191abf5dfc2b3f4a69538a",
  "manifest_sha256": "7688e127b6f373d06431aebb8a42c007f54f9729bb3a3f00923ae7100ab558c0"
 }
