@@ -1,5 +1,7 @@
 # Column MCP Server
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-shipofficial-column-mcp-8df549d1/badge.svg)](https://www.tensorblock.co/mcp/servers/github-shipofficial-column-mcp-8df549d1)
+
 > Unofficial demo server. Not affiliated with or endorsed by Column.
 
 Curated [Model Context Protocol](https://modelcontextprotocol.io) server for the Column API: **22 task-level tools** (from 270 raw API operations), compact schemas, safety annotations on every tool, retries with backoff, and structured errors an agent can act on.
